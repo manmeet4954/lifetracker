@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manmeet — Life Log</title>
+    <style>
+        :root {
+            --bg: #f7f7f5;
+            --surface: #ffffff;
+            --surface-2: #f0f0ed;
+            --border: #e4e4e0;
+            --text: #1a1a18;
+            --muted: #6b6b65;
+            --health: #16a34a;
+            --health-light: #dcfce7;
+            --work: #4f46e5;
+            --work-light: #ede9fe;
+            --finance: #b45309;
+            --finance-light: #fef3c7;
+            --lifestyle: #be185d;
+            --lifestyle-light: #fce7f3;
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            max-width: 640px;
+            margin: 0 auto;
+            padding-bottom: 100px;
+        }
+
+        /* ── Header ── */
+        .header {
+            padding: 24px 20px 0;
+            position: sticky;
+            top: 0;
+            background: var(--bg);
+            z-index: 10;
+            padding-bottom: 12px;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .greeting { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+
+        .date-pill {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 6px 14px;
+            border-radius: 100px;
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        /* ── Tabs ── */
+        .tabs {
+            display: flex;
+            background: var(--surface-2);
+            border-radius: 12px;
+            padding: 4px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .tab.active {
+            background: var(--surface);
+            color: var(--text);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        }
+
+        /* ── Content ── */
+        .content { padding: 16px 20px 0; }
+
+        /* ── Pillar card ── */
+        .pillar {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 14px;
+            border: 1px solid var(--border);
+        }
+
+        .pillar-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .pillar-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+        .pillar-title { font-size: 15px; font-weight: 700; letter-spacing: -0.3px; }
+
+        /* ── Inputs ── */
+        .health-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .input-group { display: flex; flex-direction: column; gap: 6px; }
+
+        .input-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .input-field {
+            background: var(--surface-2);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            font-size: 15px;
+            color: var(--text);
+            outline: none;
+            width: 100%;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .input-field:focus { border-color: #9ca3af; }
+
+        textarea.input-field {
+            resize: none;
+            min-height: 84px;
+            line-height: 1.55;
+        }
+
+        /* ── Pills ── */
+        .pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+
+        .pill {
+            padding: 7px 14px;
+            border-radius: 100px;
+            border: 1.5px solid var(--border);
+            background: transparent;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: inherit;
+        }
+
+        .pill:hover { border-color: #9ca3af; color: var(--text); }
+
+        .pill.sel-health  { background: var(--health-light);  border-color: var(--health);  color: var(--health);  }
+        .pill.sel-work    { background: var(--work-light);    border-color: var(--work);    color: var(--work);    }
+
+        /* ── Save button ── */
+        .save-btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--text);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: -0.3px;
+            font-family: inherit;
+            transition: opacity 0.2s;
+            margin-top: 4px;
+        }
+
+        .save-btn:hover { opacity: 0.85; }
+        .save-btn:active { opacity: 0.7; }
+
+        /* ── Dashboard cards ── */
+        .dash-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .dash-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 18px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .dash-card:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
+        .dash-card:active { transform: scale(0.97); }
+
+        .dash-icon { font-size: 22px; margin-bottom: 10px; }
+        .dash-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; }
+        .dash-stat { font-size: 30px; font-weight: 800; letter-spacing: -1px; margin-bottom: 10px; }
+
+        .bar-bg { height: 5px; background: var(--surface-2); border-radius: 100px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 100px; transition: width 0.7s ease; }
+
+        .dash-sub { font-size: 12px; color: var(--muted); margin-top: 7px; }
+
+        /* ── Color helpers ── */
+        .c-health { color: var(--health); }   .bg-health { background: var(--health); }
+        .c-work   { color: var(--work); }     .bg-work   { background: var(--work); }
+        .c-finance { color: var(--finance); } .bg-finance { background: var(--finance); }
+        .c-lifestyle { color: var(--lifestyle); } .bg-lifestyle { background: var(--lifestyle); }
+        .dot-health { background: var(--health); }
+        .dot-work   { background: var(--work); }
+        .dot-finance { background: var(--finance); }
+        .dot-lifestyle { background: var(--lifestyle); }
+
+        /* ── Section heading ── */
+        .section-heading {
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: -0.4px;
+            margin-bottom: 14px;
+        }
+
+        /* ── Entry items ── */
+        .entry-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            margin-bottom: 10px;
+        }
+
+        .entry-date { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+        .entry-text { font-size: 14px; line-height: 1.55; color: var(--text); }
+
+        .badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 100px;
+            margin-right: 4px;
+            margin-bottom: 4px;
+        }
+
+        /* ── Work project tabs ── */
+        .work-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+
+        .work-tab {
+            padding: 7px 14px;
+            border-radius: 100px;
+            border: 1.5px solid var(--border);
+            background: transparent;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.15s;
+        }
+
+        .work-tab.active { background: var(--work-light); border-color: var(--work); color: var(--work); }
+
+        /* ── Back button ── */
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: none;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            padding: 0;
+            margin-bottom: 20px;
+            font-family: inherit;
+        }
+
+        /* ── Toast ── */
+        .toast {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1a1a18;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 100px;
+            font-size: 14px;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.25s;
+            pointer-events: none;
+            white-space: nowrap;
+            z-index: 200;
+        }
+
+        .toast.show { opacity: 1; }
+
+        /* ── Empty state ── */
+        .empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.65;
+        }
+
+        @media (max-width: 400px) {
+            .dash-grid { grid-template-columns: 1fr; }
+            .dash-stat { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="header-top">
+        <div class="greeting" id="greeting">Hey, Manmeet</div>
+        <div class="date-pill" id="date-display"></div>
+    </div>
+    <div class="tabs">
+        <button class="tab active" onclick="switchView('log')">Daily Log</button>
+        <button class="tab" onclick="switchView('dashboard')">Dashboard</button>
+    </div>
+</div>
+
+<div class="content">
+
+    <!-- ═══════════════════════════ LOG VIEW ═══════════════════════════ -->
+    <div id="log-view">
+
+        <!-- Health -->
+        <div class="pillar">
+            <div class="pillar-header">
+                <div class="pillar-dot dot-health"></div>
+                <div class="pillar-title c-health">Health</div>
+            </div>
+
+            <div class="health-grid">
+                <div class="input-group">
+                    <label class="input-label">Protein (g)</label>
+                    <input type="number" class="input-field" id="h-protein" placeholder="e.g. 65">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Water (glasses)</label>
+                    <input type="number" class="input-field" id="h-water" placeholder="e.g. 8">
+                </div>
+                <div class="input-group" style="grid-column: span 2;">
+                    <label class="input-label">Calories (kcal)</label>
+                    <input type="number" class="input-field" id="h-calories" placeholder="e.g. 1800">
+                </div>
+            </div>
+
+            <div class="input-group" style="margin-bottom: 14px;">
+                <label class="input-label">Workout</label>
+                <div class="pill-row" id="workout-pills">
+                    <button class="pill" onclick="selectPill(this,'workout','Rest day','health')">Rest day</button>
+                    <button class="pill" onclick="selectPill(this,'workout','Push','health')">Push</button>
+                    <button class="pill" onclick="selectPill(this,'workout','Pull','health')">Pull</button>
+                    <button class="pill" onclick="selectPill(this,'workout','Legs','health')">Legs</button>
+                    <button class="pill" onclick="selectPill(this,'workout','Cardio','health')">Cardio</button>
+                    <button class="pill" onclick="selectPill(this,'workout','Calisthenics','health')">Calisthenics</button>
+                    <button class="pill" onclick="selectPill(this,'workout','Hyrox prep','health')">Hyrox prep</button>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Notes — acne, energy, sleep, how you felt</label>
+                <textarea class="input-field" id="h-notes" placeholder="Felt tired today. Skin flared up. Slept 6 hrs."></textarea>
+            </div>
+        </div>
+
+        <!-- Work -->
+        <div class="pillar">
+            <div class="pillar-header">
+                <div class="pillar-dot dot-work"></div>
+                <div class="pillar-title c-work">Work</div>
+            </div>
+
+            <div class="input-group" style="margin-bottom: 14px;">
+                <label class="input-label">Project</label>
+                <div class="pill-row" id="project-pills">
+                    <button class="pill" onclick="selectPill(this,'project','KRNL Studio','work')">KRNL Studio</button>
+                    <button class="pill" onclick="selectPill(this,'project','CareerBubble','work')">CareerBubble</button>
+                    <button class="pill" onclick="selectPill(this,'project','Divine Studio','work')">Divine Studio</button>
+                    <button class="pill" onclick="selectPill(this,'project','ResumeGuru','work')">ResumeGuru</button>
+                    <button class="pill" onclick="selectPill(this,'project','Other','work')">Other</button>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">What did you work on?</label>
+                <textarea class="input-field" id="w-log" placeholder="Designed 3 carousels for CareerBubble. Drafted KRNL services page copy."></textarea>
+            </div>
+        </div>
+
+        <!-- Finance -->
+        <div class="pillar">
+            <div class="pillar-header">
+                <div class="pillar-dot dot-finance"></div>
+                <div class="pillar-title c-finance">Finance</div>
+            </div>
+            <div class="input-group">
+                <label class="input-label">Log — investments, spending, decisions, learning</label>
+                <textarea class="input-field" id="f-log" placeholder="Topped up SIP by ₹5k. Read about index funds vs active funds. Tracked this month's expenses."></textarea>
+            </div>
+        </div>
+
+        <!-- Lifestyle -->
+        <div class="pillar">
+            <div class="pillar-header">
+                <div class="pillar-dot dot-lifestyle"></div>
+                <div class="pillar-title c-lifestyle">Lifestyle</div>
+            </div>
+            <div class="input-group">
+                <label class="input-label">Log — new experiences, grooming, growth, anything for you</label>
+                <textarea class="input-field" id="l-log" placeholder="Looked up driving schools. Tried a new cafe. Got a haircut. Researched teeth alignment options."></textarea>
+            </div>
+        </div>
+
+        <button class="save-btn" onclick="saveEntry()">Save Today's Log</button>
+
+    </div>
+
+    <!-- ═══════════════════════════ DASHBOARD VIEW ═══════════════════════════ -->
+    <div id="dashboard-view" style="display:none;">
+
+        <div id="dash-main">
+            <div class="dash-grid">
+                <div class="dash-card" onclick="showDetail('health')">
+                    <div class="dash-icon">🫀</div>
+                    <div class="dash-label c-health">Health</div>
+                    <div class="dash-stat c-health" id="d-health-stat">—</div>
+                    <div class="bar-bg"><div class="bar-fill bg-health" id="d-health-bar" style="width:0%"></div></div>
+                    <div class="dash-sub" id="d-health-sub">No entries yet</div>
+                </div>
+                <div class="dash-card" onclick="showDetail('work')">
+                    <div class="dash-icon">💼</div>
+                    <div class="dash-label c-work">Work</div>
+                    <div class="dash-stat c-work" id="d-work-stat">—</div>
+                    <div class="bar-bg"><div class="bar-fill bg-work" id="d-work-bar" style="width:0%"></div></div>
+                    <div class="dash-sub" id="d-work-sub">No entries yet</div>
+                </div>
+                <div class="dash-card" onclick="showDetail('finance')">
+                    <div class="dash-icon">💰</div>
+                    <div class="dash-label c-finance">Finance</div>
+                    <div class="dash-stat c-finance" id="d-finance-stat">—</div>
+                    <div class="bar-bg"><div class="bar-fill bg-finance" id="d-finance-bar" style="width:0%"></div></div>
+                    <div class="dash-sub" id="d-finance-sub">No entries yet</div>
+                </div>
+                <div class="dash-card" onclick="showDetail('lifestyle')">
+                    <div class="dash-icon">✨</div>
+                    <div class="dash-label c-lifestyle">Lifestyle</div>
+                    <div class="dash-stat c-lifestyle" id="d-lifestyle-stat">—</div>
+                    <div class="bar-bg"><div class="bar-fill bg-lifestyle" id="d-lifestyle-bar" style="width:0%"></div></div>
+                    <div class="dash-sub" id="d-lifestyle-sub">No entries yet</div>
+                </div>
+            </div>
+
+            <div class="section-heading">Recent</div>
+            <div id="recent-entries"></div>
+        </div>
+
+        <!-- Detail view -->
+        <div id="detail-view" style="display:none;">
+            <button class="back-btn" onclick="showDashMain()">← Back to Dashboard</button>
+            <div id="detail-content"></div>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    // ── State
+    const SEL = { workout: null, project: null };
+    const STORE = 'manmeet-life-log';
+    const PROJECTS = ['KRNL Studio', 'CareerBubble', 'Divine Studio', 'ResumeGuru', 'Other'];
+
+    const getData = () => JSON.parse(localStorage.getItem(STORE) || '[]');
+    const saveData = d => localStorage.setItem(STORE, JSON.stringify(d));
+    const todayStr = () => new Date().toISOString().split('T')[0];
+
+    function formatDate(str) {
+        const d = new Date(str + 'T00:00:00');
+        return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    // ── Init
+    function init() {
+        const now = new Date();
+        document.getElementById('date-display').textContent =
+            now.toLocaleDateString('en-IN', { day: 'numeric', month: 'long' });
+        const h = now.getHours();
+        document.getElementById('greeting').textContent =
+            (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + ', Manmeet';
+
+        // Pre-fill today if saved
+        const today = getData().find(e => e.date === todayStr());
+        if (!today) return;
+
+        if (today.health) {
+            const hh = today.health;
+            if (hh.protein)  document.getElementById('h-protein').value  = hh.protein;
+            if (hh.water)    document.getElementById('h-water').value    = hh.water;
+            if (hh.calories) document.getElementById('h-calories').value = hh.calories;
+            if (hh.notes)    document.getElementById('h-notes').value    = hh.notes;
+            if (hh.workout) {
+                document.querySelectorAll('#workout-pills .pill').forEach(p => {
+                    if (p.textContent === hh.workout) { p.classList.add('sel-health'); SEL.workout = hh.workout; }
+                });
+            }
+        }
+        if (today.work && today.work.length) {
+            const last = today.work[today.work.length - 1];
+            document.getElementById('w-log').value = last.log || '';
+            document.querySelectorAll('#project-pills .pill').forEach(p => {
+                if (p.textContent === last.project) { p.classList.add('sel-work'); SEL.project = last.project; }
+            });
+        }
+        if (today.finance)   document.getElementById('f-log').value = today.finance;
+        if (today.lifestyle) document.getElementById('l-log').value = today.lifestyle;
+    }
+
+    // ── Tab switching
+    function switchView(view) {
+        document.getElementById('log-view').style.display       = view === 'log'       ? 'block' : 'none';
+        document.getElementById('dashboard-view').style.display = view === 'dashboard' ? 'block' : 'none';
+        document.querySelectorAll('.tab').forEach((t, i) => {
+            t.classList.toggle('active', (i === 0 && view === 'log') || (i === 1 && view === 'dashboard'));
+        });
+        if (view === 'dashboard') renderDashboard();
+    }
+
+    // ── Pill selector
+    function selectPill(el, type, value, colorKey) {
+        const container = type === 'workout' ? '#workout-pills' : '#project-pills';
+        const cls = 'sel-' + colorKey;
+        document.querySelectorAll(container + ' .pill').forEach(p => p.classList.remove(cls));
+        el.classList.add(cls);
+        SEL[type] = value;
+    }
+
+    // ── Save
+    function saveEntry() {
+        const data = getData();
+        const today = todayStr();
+        let entry = data.find(e => e.date === today);
+        if (!entry) { entry = { date: today }; data.push(entry); }
+
+        // Health
+        const protein  = document.getElementById('h-protein').value;
+        const water    = document.getElementById('h-water').value;
+        const calories = document.getElementById('h-calories').value;
+        const notes    = document.getElementById('h-notes').value.trim();
+        if (protein || water || calories || notes || SEL.workout) {
+            entry.health = { protein, water, calories, workout: SEL.workout, notes };
+        }
+
+        // Work
+        const workLog = document.getElementById('w-log').value.trim();
+        if (workLog) {
+            if (!entry.work) entry.work = [];
+            const proj = SEL.project || 'Other';
+            const idx  = entry.work.findIndex(w => w.project === proj);
+            if (idx >= 0) entry.work[idx].log = workLog;
+            else          entry.work.push({ project: proj, log: workLog });
+        }
+
+        // Finance + Lifestyle
+        const fLog = document.getElementById('f-log').value.trim();
+        const lLog = document.getElementById('l-log').value.trim();
+        if (fLog) entry.finance   = fLog;
+        if (lLog) entry.lifestyle = lLog;
+
+        saveData(data);
+        toast('Logged ✓');
+    }
+
+    // ── Dashboard
+    function renderDashboard() {
+        const data = getData();
+        const now  = new Date();
+        const y = now.getFullYear(), m = now.getMonth(), day = now.getDate();
+
+        const monthEntries = data.filter(e => {
+            const d = new Date(e.date + 'T00:00:00');
+            return d.getFullYear() === y && d.getMonth() === m;
+        });
+
+        const hasData = (e, key) => key === 'work'
+            ? e.work && e.work.length
+            : e[key] && (typeof e[key] === 'object'
+                ? Object.values(e[key]).some(v => v)
+                : !!e[key]);
+
+        ['health', 'work', 'finance', 'lifestyle'].forEach(key => {
+            const logged = monthEntries.filter(e => hasData(e, key)).length;
+            const pct    = day > 0 ? Math.round((logged / day) * 100) : 0;
+            document.getElementById(`d-${key}-stat`).textContent = pct + '%';
+            document.getElementById(`d-${key}-bar`).style.width  = pct + '%';
+            document.getElementById(`d-${key}-sub`).textContent  =
+                logged === 0 ? 'No entries yet' : `${logged} of ${day} days this month`;
+        });
+
+        // Recent 5
+        const recent = [...data].sort((a,b) => b.date.localeCompare(a.date)).slice(0, 5);
+        const el = document.getElementById('recent-entries');
+        if (!recent.length) {
+            el.innerHTML = '<div class="empty">No entries yet.<br>Start logging from today.</div>';
+            return;
+        }
+        el.innerHTML = recent.map(e => {
+            const badges = [];
+            if (e.health?.workout) badges.push(`<span class="badge" style="background:var(--health-light);color:var(--health)">${e.health.workout}</span>`);
+            if (e.work?.length)    badges.push(`<span class="badge" style="background:var(--work-light);color:var(--work)">${e.work.map(w=>w.project).join(', ')}</span>`);
+            if (e.finance)         badges.push(`<span class="badge" style="background:var(--finance-light);color:var(--finance)">Finance</span>`);
+            if (e.lifestyle)       badges.push(`<span class="badge" style="background:var(--lifestyle-light);color:var(--lifestyle)">Lifestyle</span>`);
+            return `<div class="entry-item">
+                <div class="entry-date">${formatDate(e.date)}</div>
+                <div style="margin-top:4px">${badges.join('')}</div>
+            </div>`;
+        }).join('');
+    }
+
+    // ── Detail view
+    function showDetail(pillar) {
+        document.getElementById('dash-main').style.display   = 'none';
+        document.getElementById('detail-view').style.display = 'block';
+        renderDetail(pillar);
+    }
+
+    function showDashMain() {
+        document.getElementById('dash-main').style.display   = 'block';
+        document.getElementById('detail-view').style.display = 'none';
+    }
+
+    function renderDetail(pillar) {
+        const data    = getData();
+        const entries = [...data].sort((a,b) => b.date.localeCompare(a.date));
+        const el      = document.getElementById('detail-content');
+        const LABELS  = { health: 'Health', work: 'Work', finance: 'Finance', lifestyle: 'Lifestyle' };
+
+        if (pillar === 'work') {
+            let activeProj = PROJECTS[0];
+
+            const renderWorkEntries = proj => {
+                const matched = entries.filter(e => e.work?.some(w => w.project === proj));
+                if (!matched.length) return '<div class="empty">No entries for this project yet.</div>';
+                return matched.map(e => {
+                    const w = e.work.find(x => x.project === proj);
+                    return `<div class="entry-item">
+                        <div class="entry-date">${formatDate(e.date)}</div>
+                        <div class="entry-text">${w.log}</div>
+                    </div>`;
+                }).join('');
+            };
+
+            const buildTabs = active => PROJECTS.map(p =>
+                `<button class="work-tab ${p === active ? 'active' : ''}" onclick="switchWorkTab('${p}')">${p}</button>`
+            ).join('');
+
+            el.innerHTML = `
+                <div class="section-heading c-work">Work</div>
+                <div class="work-tabs" id="work-tab-bar">${buildTabs(activeProj)}</div>
+                <div id="work-entries">${renderWorkEntries(activeProj)}</div>`;
+
+            window.switchWorkTab = proj => {
+                document.querySelectorAll('.work-tab').forEach(t => t.classList.toggle('active', t.textContent === proj));
+                document.getElementById('work-entries').innerHTML = renderWorkEntries(proj);
+            };
+            return;
+        }
+
+        const filtered = entries.filter(e => {
+            if (pillar === 'health') return e.health && Object.values(e.health).some(v => v);
+            return !!e[pillar];
+        });
+
+        const rows = filtered.map(e => {
+            let text = '';
+            if (pillar === 'health') {
+                const h = e.health;
+                const parts = [];
+                if (h.workout)  parts.push(`Workout: ${h.workout}`);
+                if (h.protein)  parts.push(`Protein: ${h.protein}g`);
+                if (h.water)    parts.push(`Water: ${h.water} glasses`);
+                if (h.calories) parts.push(`Calories: ${h.calories} kcal`);
+                if (h.notes)    parts.push(h.notes);
+                text = parts.join(' · ');
+            } else {
+                text = e[pillar];
+            }
+            return `<div class="entry-item">
+                <div class="entry-date">${formatDate(e.date)}</div>
+                <div class="entry-text">${text}</div>
+            </div>`;
+        }).join('');
+
+        el.innerHTML = `<div class="section-heading c-${pillar}">${LABELS[pillar]}</div>`
+            + (rows || '<div class="empty">No entries yet.<br>Start logging today.</div>');
+    }
+
+    // ── Toast
+    function toast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    init();
+</script>
+</body>
+</html>
